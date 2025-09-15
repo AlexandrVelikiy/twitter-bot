@@ -1,3 +1,5 @@
+from itertools import takewhile
+
 import gspread
 from oauth2client.service_account import ServiceAccountCredentials
 import asyncio
@@ -43,7 +45,8 @@ sheet = get_sheet()
 
 async def read_all_data():
     """Асинхронна функція для читання даних з Google таблиці"""
-    data = await asyncio.to_thread(sheet.get_all_records)
+    accounts_raw = await asyncio.to_thread(sheet.get_all_records)
+    data = list(takewhile(lambda r: r.get("Username"), accounts_raw))
     return data
 
 async def update_next_launch_by_auth_token(auth_token, new_time):

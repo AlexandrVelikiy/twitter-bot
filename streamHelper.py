@@ -1,3 +1,5 @@
+import json
+import os
 import threading
 import asyncio
 import time
@@ -5,9 +7,6 @@ import random
 from googleTable import read_all_data, update_next_launch_by_auth_token, get_ready_accounts, increment_all_warm_up_days_ultra_fast
 from accountBehaviors import get_account_behavior, run_accoun_new, run_accoun_medium, run_accoun_old
 from googleTableUpdateStatistsc import reset_all
-
-# Обмеження на кількість одночасно оброблюваних аккаунтів
-MAX_CONCURRENT_ACCOUNTS = 20
 
 
 class StreamManager:
@@ -18,7 +17,17 @@ class StreamManager:
         self.is_running = False
         # Профілактичний перезапуск групи якщо активна понад 5 годин
         self.proactive_restart_seconds = 5 * 3600
-        
+
+        # Обмеження на кількість одночасно оброблюваних аккаунтів
+        # беремо кількість з налаштувань
+        try:
+            settings_path = os.path.join(os.path.dirname(__file__), 'settings.json')
+            with open(settings_path, 'r', encoding='utf-8') as f:
+                settings = json.load(f)
+                self.max_concurrent_accounts = settings.get('main_settings', {}).get('max_concurrent_accounts')
+        except Exception as e:
+            print("Не вдалося прочитати settings.json", e)
+            self.max_concurrent_accounts = 1
 
 
     def group_accounts_by_stream(self, accounts_data):
@@ -69,14 +78,14 @@ class StreamManager:
         try:
             print(f"🔄 Починаємо обробку групи {group_name}...")
             print(f"📊 Загальна кількість аккаунтів у групі: {len(accounts_list)}")
-            print(f"🔒 Обмеження на одночасну обробку: {MAX_CONCURRENT_ACCOUNTS} аккаунтів")
+            print(f"🔒 Обмеження на одночасну обробку: {self.max_concurrent_accounts} аккаунтів")
             
             # Обмежуємо кількість аккаунтів для одночасної обробки
-            limited_accounts = accounts_list[:MAX_CONCURRENT_ACCOUNTS]
-            remaining_accounts = accounts_list[MAX_CONCURRENT_ACCOUNTS:]
+            limited_accounts = accounts_list[:self.max_concurrent_accounts]
+            remaining_accounts = accounts_list[self.max_concurrent_accounts:]
             
             if remaining_accounts:
-                print(f"⚠️ Обробляємо тільки перші {MAX_CONCURRENT_ACCOUNTS} аккаунтів")
+                print(f"⚠️ Обробляємо тільки перші {self.max_concurrent_accounts} аккаунтів")
                 print(f"📋 Залишок аккаунтів ({len(remaining_accounts)}) буде оброблено в наступному циклі")
             
             tasks = []
@@ -156,7 +165,7 @@ class StreamManager:
         """Головний цикл моніторингу аккаунтів"""
         self.is_running = True
         print("🚀 Запуск системи моніторингу аккаунтів...")
-        print(f"🔒 Обмеження на одночасну обробку: {MAX_CONCURRENT_ACCOUNTS} аккаунтів")
+        print(f"🔒 Обмеження на одночасну обробку: {self.max_concurrent_accounts} аккаунтів")
         
         daily_update_done = False
         
@@ -193,9 +202,9 @@ class StreamManager:
                     print(f"📊 Знайдено {total_ready} аккаунтів готових до запуску")
                     
                     # Обмежуємо загальну кількість аккаунтів для обробки
-                    if total_ready > MAX_CONCURRENT_ACCOUNTS:
-                        print(f"🔒 Обмежуємо обробку до {MAX_CONCURRENT_ACCOUNTS} аккаунтів одночасно")
-                        ready_accounts = ready_accounts[:MAX_CONCURRENT_ACCOUNTS]
+                    if total_ready > self.max_concurrent_accounts:
+                        print(f"🔒 Обмежуємо обробку до {self.max_concurrent_accounts} аккаунтів одночасно")
+                        ready_accounts = ready_accounts[:self.max_concurrent_accounts]
                     
                     grouped_accounts = self.group_accounts_by_stream(ready_accounts)
                     

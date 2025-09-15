@@ -33,7 +33,7 @@ except ImportError as e:
     print(f"⚠️ Модуль відстеження коментарів недоступний в stream_helper: {e}")
 
 DELAY_BETWEEN_CHECK = 30
-MAX_CONCURRENT_ACCOUNTS = 1
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -53,7 +53,14 @@ class ShillingStreamHelper:
         
         # Активні потоки для аккаунтів
         self.active_account_tasks = {}
-        self.max_concurrent_accounts = MAX_CONCURRENT_ACCOUNTS
+        try:
+            settings_path = os.path.join(os.path.dirname(__file__), 'settings.json')
+            with open(settings_path, 'r', encoding='utf-8') as f:
+                settings = json.load(f)
+                self.max_concurrent_accounts = settings.get('main_settings', {}).get('max_concurrent_accounts')
+        except Exception as e:
+            print("Не вдалося прочитати settings.json", e)
+            self.max_concurrent_accounts = 1
         
         # Словник активних завдань: {username: (account, task)} - винесено на рівень класу
         self.active_tasks = {}

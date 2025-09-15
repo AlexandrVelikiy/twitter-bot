@@ -649,18 +649,23 @@ def api_get_logs():
         search = request.args.get('search', '')
 
         # Отримуємо логи з кешу або з Google Sheets
-        logs_data = get_cached_or_fetch_logs()
+        logs_data = list(reversed(get_cached_or_fetch_logs()))
 
         logs = []
         print(logs_data)
         for i, row in enumerate(logs_data):
             logs.append({
-                'timestamp': row.get('Date', ''),
-                'link': row.get('Link to reply/post/repost', ''),
-                'message': row.get('Text', ''),
-                'action': (row.get('Type', '') or '').lower(),
-                'account': row.get('Account', '')
-            })
+            #     'timestamp': row.get('Date', ''),
+            #     'link': row.get('Link to reply/post/repost', ''),
+            #     'message': row.get('Text', ''),
+            #     'action': (row.get('Type', '') or '').lower(),
+            #     'account': row.get('Account', '')
+                'timestamp': row.get('Timestamp', ''),
+                'link': row.get('Username', ''),
+                'message': row.get('Action', ''),
+                'action': (row.get('Status', '') or '').lower(),
+                'account': row.get('Message', '')
+             })
 
         if date:
             from datetime import datetime
