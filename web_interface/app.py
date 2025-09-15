@@ -1109,7 +1109,7 @@ async def api_get_shilling_group_real_status(group_name):
             return jsonify({'error': 'Shilling manager not initialized'}), 500
         
         # Отримуємо реальний статус групи без завантаження з бази
-        group_status = shilling_manager.get_group_status(group_name)
+        group_status = await shilling_manager.get_group_status(group_name)
         
         if group_status is None:
             return jsonify({'error': 'Group not found'}), 404
