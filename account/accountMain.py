@@ -219,7 +219,9 @@ class Account:
         
                 try:
                     self.driver.get("https://httpbin.org/ip")
-                    time.sleep(2)
+                    WebDriverWait(self.driver, 3).until(
+                        EC.presence_of_element_located((By.XPATH, "//pre[contains(text(),'\"origin\"')]"))
+                    )
                     print("✅ Проксі підключення успішне")
                 except Exception as proxy_test_error:
                     print(f"⚠️ Помилка тестування проксі: {proxy_test_error}")
@@ -1032,7 +1034,7 @@ class Account:
                             if self.watm_up_days < 8:
                                 comment_text = await get_comment(post_text)
                             elif self.watm_up_days >= 8:
-                                comment_text = get_comment_supre(post_text)
+                                comment_text = await get_comment_supre(post_text)
 
                             print(comment_text)
 
