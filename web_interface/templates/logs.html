@@ -7,12 +7,13 @@
 <div class="logs-container">
     <!-- Filters and search -->
     <div class="logs-filters">
-        <div style="display:none">
-            <div class="filter-group">
+
+            <div class="filter-group" style="display: none">
                 <label for="date-filter">Дата:</label>
                 <input type="date" id="date-filter" onchange="filterLogs()">
             </div>
-            <div class="filter-group">
+
+            <div class="filter-group" style="display: none">
                 <label for="level-filter">Рівень:</label>
                 <select id="level-filter" onchange="filterLogs()">
                     <option value="">Всі рівні</option>
@@ -23,7 +24,7 @@
                 </select>
             </div>
 
-            <div class="filter-group">
+            <div class="filter-group" style="display: none">
                 <label for="action-filter">Дія:</label>
                 <select id="action-filter" onchange="filterLogs()">
                     <option value="">All actions</option>
@@ -33,19 +34,19 @@
                     <option value="Like">Like</option>
                 </select>
             </div>
-        </div>
+
             <div class="filter-group">
-                <div style="display: flex; flex-wrap: nowrap;justify-content: flex-start; align-items: center;">
-                    <label for="search-filter" style="margin-right: 10px;">Пошук:</label>
-                    <input type="text" id="search-filter" placeholder="Пошук по тексту..." oninput="filterLogs()" style="width: 500px;>
+                <div style="display: flex; flex-wrap: nowrap;justify-content: flex-start; align-items: center; padding-bottom: 15px">
+                    <label for="search-filter" style="margin-right: 15px;">Пошук:</label>
+                    <input type="text" id="search-filter" placeholder="Пошук по тексту..." oninput="filterLogs()" style="width: 500px; margin-right: 15px;>
                 </div>
             </div>
 
-        <div class="filter-group">
-            <button class="btn btn-primary" onclick="refreshLogs()">
-                <i class="fas fa-sync-alt"></i> Оновити
-            </button>
-        </div>
+            <div class="filter-group">
+                <button class="btn btn-primary" onclick="refreshLogs()">
+                    <i class="fas fa-sync-alt"></i> Оновити
+                </button>
+            </div>
     </div>
 
     <!-- Прибрано статистику рівнів -->
