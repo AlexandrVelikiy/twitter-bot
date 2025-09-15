@@ -41,6 +41,7 @@
                     У цьому розділі ви керуєте основними параметрами роботи бота:
                 </p>
                 <ul style="margin: 0 0 0 20px; padding: 0; list-style: disc;">
+                     <li><strong>Максимальна кількість конкурентних аккаунтів</strong> – максимальна кількість аккаунтів які можуть працювати одночасно.</li>
                     <li><strong>Затримки між діями</strong> – інтервали між діями для різних типів акаунтів.</li>
                     <li><strong>Налаштування ШІ</strong> – налаштування моделі ШІ: ключ, модель, температура, токени.</li>
                     <li><strong>Теми пошуку контенту</strong> – теми/напрями для генерації контенту.</li>
@@ -107,8 +108,16 @@
         const ai = settings.ai_settings || {};
         const explore = Array.isArray(settings.explore_searches) ? settings.explore_searches : [];
         const cryptoTopics = (settings.post_topics && Array.isArray(settings.post_topics.crypto)) ? settings.post_topics.crypto : [];
+        const main_settings = settings.main_settings || {};
 
         container.innerHTML = `
+            <div class="form-section">
+                 <h4><i class=\"fas fa-home\"></i> Головні налаштування</h4>
+                 <div class=\"form-group\" style=\"display:flex; align-items:center; gap:8px; flex-wrap:wrap;\">\n
+                     <label style=\"min-width: 260px;\">Максимальна кількість конкурентних аккаунтів:</label>\n
+                     <input type=\"number\" id=\"main_settings.max_concurrent_accounts\" data-path=\"main_settings.max_concurrent_accounts\" value=\"${main_settings.max_concurrent_accounts ?? ''}\" style=\"width:110px;\" placeholder=\"Максимальна кількість\">
+                 </div>
+            </div>
             <div class="form-section">
                 <h4><i class=\"fas fa-hourglass-half\"></i> Затримки між діями (в секундах)</h4>
                 <div class=\"form-group\" style=\"display:flex; align-items:center; gap:8px; flex-wrap:wrap;\">\n                    <label style=\"min-width: 260px;\">Затримка нових акаунтів дні 0–7 мін:</label>\n                    <input type=\"number\" min=\"0\" data-path=\"delay_settings.new_account.min_delay\" value=\"${Number.isFinite(newAcc.min_delay) ? newAcc.min_delay : ''}\" style=\"width:110px;\">\n                    <span>макс:</span>\n                    <input type=\"number\" min=\"0\" data-path=\"delay_settings.new_account.max_delay\" value=\"${Number.isFinite(newAcc.max_delay) ? newAcc.max_delay : ''}\" style=\"width:110px;\">\n                </div>

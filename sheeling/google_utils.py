@@ -1,3 +1,5 @@
+from itertools import takewhile
+
 import gspread
 from oauth2client.service_account import ServiceAccountCredentials
 import asyncio
@@ -153,7 +155,9 @@ except Exception as e:
 # Функції для зворотної сумісності
 async def read_accounts_from_url(url: str) -> List[Dict[str, Any]]:
     """Читає аккаунти з Google таблиці за посиланням"""
-    return await sheet_manager.read_accounts_from_sheet(url)
+    accounts_raw = await sheet_manager.read_accounts_from_sheet(url)
+    # видаляємо порожні рядки
+    return list(takewhile(lambda r: r.get("Username"), accounts_raw))
 
 async def write_log_to_url(url: str, log_data: List[Any]) -> bool:
     """Записує лог у Google таблицю за посиланням"""
