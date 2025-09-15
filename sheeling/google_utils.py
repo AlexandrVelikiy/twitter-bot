@@ -62,7 +62,8 @@ class GoogleSheetManager:
             
             # Отримуємо всі дані
             all_data = await asyncio.to_thread(worksheet.get_all_records)
-            
+            all_data = list(takewhile(lambda r: r.get("Username"), all_data))
+
             print(f"✅ Успішно прочитано {len(all_data)} аккаунтів з таблиці")
             return all_data
             
